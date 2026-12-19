@@ -169,11 +169,7 @@
         "mark": {
           "type": "line",
           "strokeWidth": 2.2,
-          "color": "#111827",
-          "point": {
-            "size": 14,
-            "color": "#111827"
-          }
+          "color": "#111827"
         },
         "encoding": {
           "x": {
