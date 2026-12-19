@@ -1,0 +1,231 @@
+{
+  "name": "us-poverty-rate",
+  "title": "US Official Poverty Rate since 1959, by Race and Hispanic Origin",
+  "description": "The US official poverty rate fell to 10.2% in 2025, the lowest since records began in 1959, when it was 22.4%; 34.5 million Americans were below the poverty line. Poverty rates and the number of people in poverty each year since 1959, for everyone and by race and Hispanic origin, and for people in families, families headed by single women and people not living with relatives, from the US Census Bureau. Updated annually.",
+  "keywords": [
+    "poverty",
+    "poverty rate",
+    "inequality",
+    "race",
+    "Hispanic",
+    "Census",
+    "CPS ASEC",
+    "united states"
+  ],
+  "licenses": [
+    {
+      "name": "US-PD",
+      "path": "https://www.census.gov/about/policies/citation.html",
+      "title": "Public domain (work of the US federal government, 17 USC 105); Census asks to be cited"
+    }
+  ],
+  "sources": [
+    {
+      "title": "US Census Bureau, Historical Poverty Tables: People and Families, 1959 to 2025, table 2: Poverty Status of People by Family Relationship, Race, and Hispanic Origin",
+      "path": "https://www.census.gov/data/tables/time-series/demo/income-poverty/historical-poverty-people.html"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "annual",
+    "workflow": ".github/workflows/update.yml",
+    "gate": {
+      "resources": {
+        "us-poverty-rate": {
+          "key": [
+            "group",
+            "year",
+            "version"
+          ],
+          "maxKeyLoss": 0
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "name": "us-poverty-rate",
+      "path": "data/us-poverty-rate.csv",
+      "title": "US poverty rate and people in poverty by race and Hispanic origin and family relationship, each year since 1959",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "group",
+          "year",
+          "version"
+        ],
+        "fields": [
+          {
+            "name": "group",
+            "type": "string",
+            "description": "Race or Hispanic-origin group as Census names it. Census changed its race categories in 2002: groups named 'Alone' or 'Alone or in Combination' start in 2002; 'White', 'Black', 'Asian and Pacific Islander' and similar end in 2001. 'All Races' is everyone."
+          },
+          {
+            "name": "year",
+            "type": "year",
+            "description": "Calendar year of the income the poverty status is based on."
+          },
+          {
+            "name": "version",
+            "type": "integer",
+            "description": "1 for the estimate comparable with later years; 2 for a second estimate Census publishes for the same year that is comparable with earlier years (2013 and 2017, when the survey changed)."
+          },
+          {
+            "name": "footnote",
+            "type": "string",
+            "description": "Census footnote number on the year label (explained at https://www.census.gov/topics/income-poverty/poverty/guidance/poverty-footnotes/cps-historic-footnotes.html); blank if none."
+          },
+          {
+            "name": "people",
+            "type": "integer",
+            "description": "All people in the group. Thousands."
+          },
+          {
+            "name": "people_in_poverty",
+            "type": "integer",
+            "description": "People below the official poverty threshold. Thousands."
+          },
+          {
+            "name": "poverty_rate",
+            "type": "number",
+            "description": "Share of people below the official poverty threshold. Per cent."
+          },
+          {
+            "name": "family_people",
+            "type": "integer",
+            "description": "People living in families. Thousands."
+          },
+          {
+            "name": "family_people_in_poverty",
+            "type": "integer",
+            "description": "People in families below the poverty threshold. Thousands."
+          },
+          {
+            "name": "family_poverty_rate",
+            "type": "number",
+            "description": "Poverty rate of people in families. Per cent."
+          },
+          {
+            "name": "female_householder_people",
+            "type": "integer",
+            "description": "People in families with a female householder and no spouse present. Thousands."
+          },
+          {
+            "name": "female_householder_people_in_poverty",
+            "type": "integer",
+            "description": "Of those, people below the poverty threshold. Thousands."
+          },
+          {
+            "name": "female_householder_poverty_rate",
+            "type": "number",
+            "description": "Poverty rate of people in families with a female householder and no spouse present. Per cent."
+          },
+          {
+            "name": "unrelated_people",
+            "type": "integer",
+            "description": "Unrelated individuals: people not living with any relatives. Thousands."
+          },
+          {
+            "name": "unrelated_people_in_poverty",
+            "type": "integer",
+            "description": "Unrelated individuals below the poverty threshold. Thousands."
+          },
+          {
+            "name": "unrelated_poverty_rate",
+            "type": "number",
+            "description": "Poverty rate of unrelated individuals. Per cent."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "poverty-rate",
+      "title": "The US official poverty rate fell to a record low of 10.2% in 2025",
+      "description": "Share of all people in the United States below the official poverty threshold, per cent, each year since 1959 (US Census Bureau, CPS ASEC).",
+      "resources": [
+        "us-poverty-rate"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 320,
+        "transform": [
+          {
+            "filter": "datum.group == 'All Races' && toNumber(datum.version) == 1"
+          },
+          {
+            "calculate": "toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "calculate": "toNumber(datum.poverty_rate)",
+            "as": "rate"
+          }
+        ],
+        "mark": {
+          "type": "line",
+          "strokeWidth": 2.2,
+          "color": "#111827",
+          "point": {
+            "size": 14,
+            "color": "#111827"
+          }
+        },
+        "encoding": {
+          "x": {
+            "field": "yr",
+            "type": "quantitative",
+            "scale": {
+              "domain": [
+                1959,
+                2025
+              ]
+            },
+            "axis": {
+              "title": null,
+              "format": "d",
+              "tickCount": 13
+            }
+          },
+          "y": {
+            "field": "rate",
+            "type": "quantitative",
+            "scale": {
+              "domain": [
+                0,
+                25
+              ]
+            },
+            "axis": {
+              "title": "People below the poverty line (%)"
+            }
+          },
+          "tooltip": [
+            {
+              "field": "yr",
+              "type": "quantitative",
+              "format": "d",
+              "title": "Year"
+            },
+            {
+              "field": "rate",
+              "type": "quantitative",
+              "format": ".1f",
+              "title": "Poverty rate (%)"
+            },
+            {
+              "field": "people_in_poverty",
+              "type": "quantitative",
+              "format": ",",
+              "title": "People in poverty (thousands)"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
